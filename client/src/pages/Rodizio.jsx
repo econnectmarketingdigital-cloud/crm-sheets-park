@@ -277,7 +277,7 @@ const Rodizio = () => {
                     <input
                       type="text"
                       readOnly
-                      value={`https://crm-sheets-park.onrender.com/api/webhooks/meta/${sala.key}`}
+                      value={`${(import.meta.env.VITE_API_URL || 'https://crm-sheets-park.onrender.com').replace(/\/+$/, '')}/api/webhooks/meta/${sala.key}`}
                       style={{
                         flex: 1,
                         fontSize: '0.72rem',
@@ -290,7 +290,8 @@ const Rodizio = () => {
                     />
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(`https://crm-sheets-park.onrender.com/api/webhooks/meta/${sala.key}`);
+                        const baseUrl = (import.meta.env.VITE_API_URL || 'https://crm-sheets-park.onrender.com').replace(/\/+$/, '');
+                        navigator.clipboard.writeText(`${baseUrl}/api/webhooks/meta/${sala.key}`);
                         addToast(`Link do Make da ${sala.name} copiado!`, 'success');
                       }}
                       style={{

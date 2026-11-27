@@ -16,7 +16,9 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 const BUCKET_NAME = 'uploads';
 
 // Garante que o bucket 'uploads' existe (cria automaticamente se não existir)
+let bucketChecked = false;
 async function ensureBucket() {
+  if (bucketChecked) return;
   try {
     const { data, error } = await supabase.storage.getBucket(BUCKET_NAME);
     if (error && error.message.includes('not found')) {
@@ -28,15 +30,16 @@ async function ensureBucket() {
     } else if (!error) {
       console.log(`[Upload] ✅ Bucket '${BUCKET_NAME}' já existe no Supabase.`);
     }
+    bucketChecked = true;
   } catch (err) {
     console.error('[Upload] ❌ Erro ao verificar bucket:', err.message);
   }
 }
-ensureBucket();
 
 router.post('/', authenticateToken, async (req, res) => {
   const db = getDb();
   try {
+    await ensureBucket();
     const { image, type = 'wallpaper' } = req.body;
     if (!image) {
       return res.status(400).json({ success: false, error: 'Nenhuma imagem fornecida' });

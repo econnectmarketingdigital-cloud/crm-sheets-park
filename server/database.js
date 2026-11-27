@@ -1,13 +1,29 @@
 import pg from 'pg';
 
-const pool = new pg.Pool({
-  host: 'aws-0-sa-east-1.pooler.supabase.com',
-  port: 6543,
-  database: 'postgres',
-  user: 'postgres.xrsfqktxavdrjoduclma',
-  password: process.env.DB_PASSWORD || 'Sheetspark2026',
-  ssl: { rejectUnauthorized: false },
-  connectionTimeoutMillis: 5000
+const poolConfig = process.env.DATABASE_URL
+  ? {
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 10000,
+      max: process.env.VERCEL ? 3 : 10
+    }
+  : {
+      host: process.env.DB_HOST || 'aws-0-sa-east-1.pooler.supabase.com',
+      port: Number(process.env.DB_PORT || 6543),
+      database: process.env.DB_NAME || 'postgres',
+      user: process.env.DB_USER || 'postgres.xrsfqktxavdrjoduclma',
+      password: process.env.DB_PASSWORD || 'Sheetspark2026',
+      ssl: { rejectUnauthorized: false },
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 10000,
+      max: process.env.VERCEL ? 3 : 10
+    };
+
+const pool = new pg.Pool(poolConfig);
+
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle PostgreSQL client:', err.message);
 });
 
 const convertSql = (sql) => {
